@@ -27,11 +27,14 @@ universe-tool-snaps/
 │   ├── series22/snap/snapcraft.yaml    base core22, Ubuntu 22.04 debs
 │   ├── series24/snap/snapcraft.yaml    base core24, Ubuntu 24.04 debs
 │   └── series26/snap/snapcraft.yaml    base core26, Ubuntu 26.04 debs
-└── gpiod/                 tool snap (content consumer)
-    ├── series22/{snap/snapcraft.yaml, scripts/gpiod-env.sh}
-    ├── series24/{snap/snapcraft.yaml, scripts/gpiod-env.sh}
-    ├── series26/{snap/snapcraft.yaml, scripts/gpiod-env.sh}
-    └── tests/test-gpiod-env.sh
+├── gpiod/                 tool snap (content consumer)
+│   ├── series22/{snap/snapcraft.yaml, scripts/gpiod-env.sh}
+│   ├── series24/{snap/snapcraft.yaml, scripts/gpiod-env.sh}
+│   ├── series26/{snap/snapcraft.yaml, scripts/gpiod-env.sh}
+│   └── tests/test-gpiod-env.sh
+└── xdp-tools/             one snap, Ubuntu Core only (statically linked; see its README)
+    ├── series24/snap/snapcraft.yaml    base core24, Ubuntu 24.04 debs
+    └── series26/snap/snapcraft.yaml    base core26, Ubuntu 26.04 debs
 ```
 
 ## Available snaps
@@ -40,6 +43,7 @@ universe-tool-snaps/
 |---|---|---|---|
 | [libgpiod](libgpiod/README.md) | `libgpiod` shared library, over a content interface | 22, 24, 26 | amd64, arm64 |
 | [gpiod](gpiod/README.md) | `gpiodetect`, `gpioinfo`, `gpioget`, `gpioset`, `gpiomon`, ... | 22, 24, 26 | amd64, arm64 |
+| [xdp-tools](xdp-tools/README.md) | `xdp-bench`, `xdp-loader`, `xdp-filter`, ... (Ubuntu Core only) | 24, 26 | amd64, arm64 |
 
 ## Build
 

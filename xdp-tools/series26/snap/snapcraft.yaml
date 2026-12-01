@@ -1,0 +1,67 @@
+name: xdp-tools
+base: core26
+adopt-info: xdp-tools
+summary: XDP command-line tools (xdp-loader, xdp-filter, xdp-bench, ...)
+description: |
+  The xdp-tools programs from the Ubuntu 26.04 archive, for Ubuntu Core.
+  On classic Ubuntu, install the xdp-tools deb instead.
+  The programs link libxdp statically; the snap ships the BPF objects of the
+  libxdp1 deb that they load at run time, and uses libbpf from the base snap.
+  xdpdump is not included: it cannot capture in XDP mode under strict
+  confinement.
+grade: stable
+confinement: strict
+license: GPL-2.0-only AND (LGPL-2.1-only OR BSD-2-Clause) # the tools; libxdp, linked in statically
+platforms:
+  amd64:
+  arm64:
+
+environment:
+  LIBXDP_OBJECT_PATH: $SNAP/bpf
+
+plugs:
+  bpf: # programs and maps pinned under /sys/fs/bpf/xdp; the kernel BTF that xdp-bench, xdp-monitor and xdp-trafficgen load
+    interface: system-files
+    read:
+      - /sys/kernel/btf/vmlinux
+    write:
+      - /sys/fs/bpf
+
+apps:
+  xdp-bench:
+    command: usr/sbin/xdp-bench
+    plugs: [network-control, network-observe, bpf]
+  xdp-filter:
+    command: usr/sbin/xdp-filter
+    plugs: [network-control, network-observe, bpf]
+  xdp-forward:
+    command: usr/sbin/xdp-forward
+    plugs: [network-control, network-observe, bpf]
+  xdp-loader:
+    command: usr/sbin/xdp-loader
+    plugs: [network-control, network-observe, bpf]
+  xdp-monitor:
+    command: usr/sbin/xdp-monitor
+    plugs: [network-control, network-observe, bpf]
+  xdp-trafficgen:
+    command: usr/sbin/xdp-trafficgen
+    plugs: [network-control, network-observe, bpf]
+
+parts:
+  xdp-tools:
+    plugin: nil
+    stage-packages:
+      - xdp-tools # pulls libxdp1 (its BPF objects) and libbpf1 in as dependencies
+    organize:
+      usr/lib/*/bpf/*.o: bpf/ # arch-neutral path for LIBXDP_OBJECT_PATH
+    prime:
+      - usr/sbin/xdp-* # the programs; xdpdump (no dash) stays out
+      - bpf/*.o
+      - -bpf/xdpdump_*.o # used only by xdpdump
+      - usr/share/doc/xdp-tools/copyright
+      - usr/share/doc/libxdp1/copyright
+      # libbpf.so.1 and the libraries the deb pulls in stay out: the base snap has libbpf
+    override-build: |
+      craftctl default
+      ver="$(apt-cache policy xdp-tools | awk '/Candidate:/{print $2}')"
+      craftctl set version="$(printf '%s' "$ver" | tr ':' '-' | cut -c1-32)"
